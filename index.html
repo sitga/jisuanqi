@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科学计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --bg-primary: #f0f4f8;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e8eef4;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --text-display: #2d3748;
+            --border-color: #e2e8f0;
+            --btn-number: #ffffff;
+            --btn-number-hover: #f7fafc;
+            --btn-operator: #4299e1;
+            --btn-operator-hover: #3182ce;
+            --btn-function: #ed8936;
+            --btn-function-hover: #dd6b20;
+            --btn-scientific: #9f7aea;
+            --btn-scientific-hover: #805ad5;
+            --btn-clear: #fc8181;
+            --btn-clear-hover: #f56565;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a202c;
+            --bg-secondary: #2d3748;
+            --bg-tertiary: #4a5568;
+            --text-primary: #f7fafc;
+            --text-secondary: #e2e8f0;
+            --text-display: #ffffff;
+            --border-color: #4a5568;
+            --btn-number: #4a5568;
+            --btn-number-hover: #718096;
+            --btn-operator: #3182ce;
+            --btn-operator-hover: #2b6cb0;
+            --btn-function: #dd6b20;
+            --btn-function-hover: #c05621;
+            --btn-scientific: #805ad5;
+            --btn-scientific-hover: #6b46c1;
+            --btn-clear: #e53e3e;
+            --btn-clear-hover: #c53030;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        .calculator-container {
+            display: flex;
+            gap: 20px;
+            max-width: 100%;
+        }
+
+        .calculator {
+            background-color: var(--bg-secondary);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            padding: 24px;
+            width: 100%;
+            max-width: 420px;
+            transition: all 0.3s ease;
+        }
+
+        .calculator-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calculator-header h1 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            background: var(--btn-scientific);
+        }
+
+        .display {
+            background-color: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            word-break: break-all;
+        }
+
+        .display-expression {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            min-height: 24px;
+            margin-bottom: 8px;
+        }
+
+        .display-result {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-display);
+            min-height: 56px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 12px;
+            padding: 16px 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-number {
+            background-color: var(--btn-number);
+            color: var(--text-primary);
+        }
+
+        .btn-number:hover {
+            background-color: var(--btn-number-hover);
+        }
+
+        .btn-operator {
+            background-color: var(--btn-operator);
+            color: white;
+        }
+
+        .btn-operator:hover {
+            background-color: var(--btn-operator-hover);
+        }
+
+        .btn-function {
+            background-color: var(--btn-function);
+            color: white;
+        }
+
+        .btn-function:hover {
+            background-color: var(--btn-function-hover);
+        }
+
+        .btn-scientific {
+            background-color: var(--btn-scientific);
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .btn-scientific:hover {
+            background-color: var(--btn-scientific-hover);
+        }
+
+        .btn-clear {
+            background-color: var(--btn-clear);
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background-color: var(--btn-clear-hover);
+        }
+
+        .btn-large {
+            grid-column: span 2;
+        }
+
+        .history-panel {
+            background-color: var(--bg-secondary);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            width: 280px;
+            max-height: 580px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .history-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .history-header h2 {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-toggle {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .history-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+            max-height: 450px;
+            transition: max-height 0.3s ease;
+        }
+
+        .history-content.collapsed {
+            max-height: 0;
+            overflow: hidden;
+            padding: 0;
+        }
+
+        .history-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s ease;
+        }
+
+        .history-item:hover {
+            background-color: var(--bg-tertiary);
+        }
+
+        .history-expression {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .history-result {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .history-empty {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .history-footer {
+            padding: 15px 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .history-clear-btn {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--bg-tertiary);
+            border: none;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .history-clear-btn:hover {
+            background-color: var(--btn-clear);
+            color: white;
+        }
+
+        .history-toggle-btn {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--btn-scientific);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 56px;
+            height: 56px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            z-index: 100;
+        }
+
+        @media (max-width: 900px) {
+            .calculator-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .history-panel {
+                width: 100%;
+                max-width: 420px;
+                max-height: none;
+            }
+
+            .history-content {
+                max-height: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .calculator {
+                padding: 16px;
+            }
+
+            .calculator-header h1 {
+                font-size: 1.2rem;
+            }
+
+            .display {
+                padding: 16px;
+            }
+
+            .display-result {
+                font-size: 2rem;
+            }
+
+            .buttons {
+                gap: 8px;
+            }
+
+            .btn {
+                padding: 12px 6px;
+                font-size: 0.95rem;
+            }
+
+            .btn-scientific {
+                font-size: 0.75rem;
+            }
+
+            .history-toggle-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .history-panel {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                transform: translateY(100%);
+                z-index: 99;
+                border-radius: 20px 20px 0 0;
+                transition: transform 0.3s ease;
+            }
+
+            .history-panel.open {
+                transform: translateY(0);
+            }
+
+            .history-content {
+                max-height: 50vh;
+            }
+        }
+
+        .history-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .history-content::-webkit-scrollbar-track {
+            background: var(--bg-tertiary);
+        }
+
+        .history-content::-webkit-scrollbar-thumb {
+            background: var(--text-secondary);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="calculator">
+            <div class="calculator-header">
+                <h1>🔬 科学计算器</h1>
+                <button class="theme-toggle" id="themeToggle">🌙</button>
+            </div>
+            
+            <div class="display">
+                <div class="display-expression" id="expression"></div>
+                <div class="display-result" id="result">0</div>
+            </div>
+            
+            <div class="buttons">
+                <button class="btn btn-scientific" data-action="x²">x²</button>
+                <button class="btn btn-scientific" data-action="x³">x³</button>
+                <button class="btn btn-scientific" data-action="√x">√x</button>
+                <button class="btn btn-scientific" data-action="³√x">³√x</button>
+                <button class="btn btn-clear" data-action="AC">AC</button>
+                
+                <button class="btn btn-scientific" data-action="sin">sin</button>
+                <button class="btn btn-scientific" data-action="cos">cos</button>
+                <button class="btn btn-scientific" data-action="tan">tan</button>
+                <button class="btn btn-scientific" data-action="ln">ln</button>
+                <button class="btn btn-clear" data-action="DEL">DEL</button>
+                
+                <button class="btn btn-scientific" data-action="log10">log</button>
+                <button class="btn btn-scientific" data-action="e^x">e^x</button>
+                <button class="btn btn-scientific" data-action="π">π</button>
+                <button class="btn btn-scientific" data-action="e">e</button>
+                <button class="btn btn-function" data-action="+/-">±</button>
+                
+                <button class="btn btn-number" data-value="7">7</button>
+                <button class="btn btn-number" data-value="8">8</button>
+                <button class="btn btn-number" data-value="9">9</button>
+                <button class="btn btn-operator" data-action="/">÷</button>
+                <button class="btn btn-function" data-action="%">%</button>
+                
+                <button class="btn btn-number" data-value="4">4</button>
+                <button class="btn btn-number" data-value="5">5</button>
+                <button class="btn btn-number" data-value="6">6</button>
+                <button class="btn btn-operator" data-action="*">×</button>
+                <button class="btn btn-operator" data-action="(">(</button>
+                
+                <button class="btn btn-number" data-value="1">1</button>
+                <button class="btn btn-number" data-value="2">2</button>
+                <button class="btn btn-number" data-value="3">3</button>
+                <button class="btn btn-operator" data-action="-">−</button>
+                <button class="btn btn-operator" data-action=")">)</button>
+                
+                <button class="btn btn-number btn-large" data-value="0">0</button>
+                <button class="btn btn-number" data-value=".">.</button>
+                <button class="btn btn-operator" data-action="+">+</button>
+                <button class="btn btn-operator" data-action="=">=</button>
+            </div>
+        </div>
+        
+        <div class="history-panel" id="historyPanel">
+            <div class="history-header" id="historyHeader">
+                <h2>📋 计算历史</h2>
+                <button class="history-toggle" id="historyToggle">▼</button>
+            </div>
+            <div class="history-content" id="historyContent">
+                <div class="history-empty">暂无计算记录</div>
+            </div>
+            <div class="history-footer">
+                <button class="history-clear-btn" id="clearHistory">清空历史记录</button>
+            </div>
+        </div>
+    </div>
+    
+    <button class="history-toggle-btn" id="mobileHistoryToggle">📋</button>
+
+    <script>
+        class Calculator {
+            constructor() {
+                this.currentValue = '0';
+                this.expression = '';
+                this.history = JSON.parse(localStorage.getItem('calculatorHistory')) || [];
+                this.isNewCalculation = true;
+                this.theme = localStorage.getItem('calculatorTheme') || 'light';
+                
+                this.initElements();
+                this.initEventListeners();
+                this.applyTheme();
+                this.renderHistory();
+            }
+
+            initElements() {
+                this.resultDisplay = document.getElementById('result');
+                this.expressionDisplay = document.getElementById('expression');
+                this.historyContent = document.getElementById('historyContent');
+            }
+
+            initEventListeners() {
+                document.querySelectorAll('.btn-number, .btn-operator').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (btn.dataset.value) {
+                            this.appendNumber(btn.dataset.value);
+                        } else if (btn.dataset.action) {
+                            this.handleOperator(btn.dataset.action);
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.btn-scientific, .btn-function, .btn-clear').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.handleAction(btn.dataset.action);
+                    });
+                });
+
+                document.getElementById('themeToggle').addEventListener('click', () => this.toggleTheme());
+
+                document.getElementById('historyHeader').addEventListener('click', () => this.toggleHistoryCollapse());
+
+                document.getElementById('clearHistory').addEventListener('click', () => this.clearHistory());
+
+                document.getElementById('mobileHistoryToggle').addEventListener('click', () => {
+                    document.getElementById('historyPanel').classList.toggle('open');
+                });
+
+                document.addEventListener('keydown', (e) => this.handleKeyboard(e));
+            }
+
+            appendNumber(num) {
+                if (this.isNewCalculation) {
+                    this.currentValue = num === '.' ? '0.' : num;
+                    this.isNewCalculation = false;
+                } else {
+                    if (num === '.' && this.currentValue.includes('.')) return;
+                    if (this.currentValue === '0' && num !== '.') {
+                        this.currentValue = num;
+                    } else {
+                        this.currentValue += num;
+                    }
+                }
+                this.updateDisplay();
+            }
+
+            handleOperator(op) {
+                if (op === '=') {
+                    this.calculate();
+                    return;
+                }
+
+                if (!this.isNewCalculation || this.expression === '') {
+                    this.expression += this.currentValue + ' ' + op + ' ';
+                    this.isNewCalculation = true;
+                } else {
+                    this.expression = this.expression.trim().slice(0, -1) + op + ' ';
+                }
+                this.updateDisplay();
+            }
+
+            handleAction(action) {
+                switch (action) {
+                    case 'AC':
+                        this.currentValue = '0';
+                        this.expression = '';
+                        this.isNewCalculation = true;
+                        break;
+                    case 'DEL':
+                        if (this.currentValue.length > 1) {
+                            this.currentValue = this.currentValue.slice(0, -1);
+                        } else {
+                            this.currentValue = '0';
+                        }
+                        break;
+                    case '+/-':
+                        this.currentValue = (parseFloat(this.currentValue) * -1).toString();
+                        break;
+                    case '%':
+                        this.currentValue = (parseFloat(this.currentValue) / 100).toString();
+                        break;
+                    case 'x²':
+                        this.currentValue = Math.pow(parseFloat(this.currentValue), 2).toString();
+                        break;
+                    case 'x³':
+                        this.currentValue = Math.pow(parseFloat(this.currentValue), 3).toString();
+                        break;
+                    case '√x':
+                        this.currentValue = Math.sqrt(parseFloat(this.currentValue)).toString();
+                        break;
+                    case '³√x':
+                        this.currentValue = Math.cbrt(parseFloat(this.currentValue)).toString();
+                        break;
+                    case 'sin':
+                        this.currentValue = Math.sin(this.toRadians(parseFloat(this.currentValue))).toString();
+                        break;
+                    case 'cos':
+                        this.currentValue = Math.cos(this.toRadians(parseFloat(this.currentValue))).toString();
+                        break;
+                    case 'tan':
+                        this.currentValue = Math.tan(this.toRadians(parseFloat(this.currentValue))).toString();
+                        break;
+                    case 'ln':
+                        this.currentValue = Math.log(parseFloat(this.currentValue)).toString();
+                        break;
+                    case 'log10':
+                        this.currentValue = Math.log10(parseFloat(this.currentValue)).toString();
+                        break;
+                    case 'e^x':
+                        this.currentValue = Math.exp(parseFloat(this.currentValue)).toString();
+                        break;
+                    case 'π':
+                        this.currentValue = Math.PI.toString();
+                        this.isNewCalculation = true;
+                        break;
+                    case 'e':
+                        this.currentValue = Math.E.toString();
+                        this.isNewCalculation = true;
+                        break;
+                }
+                this.formatResult();
+                this.updateDisplay();
+            }
+
+            toRadians(degrees) {
+                return degrees * (Math.PI / 180);
+            }
+
+            calculate() {
+                try {
+                    const fullExpression = this.expression + this.currentValue;
+                    let evalExpression = fullExpression
+                        .replace(/×/g, '*')
+                        .replace(/−/g, '-')
+                        .replace(/÷/g, '/');
+                    
+                    const result = Function('"use strict"; return (' + evalExpression + ')')();
+                    const formattedResult = this.formatCalculationResult(result);
+                    
+                    this.addToHistory(fullExpression, formattedResult);
+                    
+                    this.expression = '';
+                    this.currentValue = formattedResult;
+                    this.isNewCalculation = true;
+                    this.updateDisplay();
+                } catch (e) {
+                    this.currentValue = 'Error';
+                    this.isNewCalculation = true;
+                    this.updateDisplay();
+                }
+            }
+
+            formatCalculationResult(result) {
+                if (Number.isInteger(result)) {
+                    return result.toString();
+                }
+                const rounded = Math.round(result * 1e10) / 1e10;
+                return rounded.toString();
+            }
+
+            formatResult() {
+                const num = parseFloat(this.currentValue);
+                if (!isNaN(num)) {
+                    this.currentValue = this.formatCalculationResult(num);
+                }
+            }
+
+            updateDisplay() {
+                this.expressionDisplay.textContent = this.expression;
+                this.resultDisplay.textContent = this.currentValue;
+            }
+
+            addToHistory(expression, result) {
+                const record = { expression, result, timestamp: Date.now() };
+                this.history.unshift(record);
+                if (this.history.length > 20) {
+                    this.history.pop();
+                }
+                localStorage.setItem('calculatorHistory', JSON.stringify(this.history));
+                this.renderHistory();
+            }
+
+            renderHistory() {
+                if (this.history.length === 0) {
+                    this.historyContent.innerHTML = '<div class="history-empty">暂无计算记录</div>';
+                    return;
+                }
+
+                this.historyContent.innerHTML = this.history.map((item, index) => `
+                    <div class="history-item" data-index="${index}">
+                        <div class="history-expression">${item.expression}</div>
+                        <div class="history-result">= ${item.result}</div>
+                    </div>
+                `).join('');
+
+                this.historyContent.querySelectorAll('.history-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const index = parseInt(item.dataset.index);
+                        this.currentValue = this.history[index].result;
+                        this.isNewCalculation = true;
+                        this.updateDisplay();
+                        
+                        if (window.innerWidth <= 480) {
+                            document.getElementById('historyPanel').classList.remove('open');
+                        }
+                    });
+                });
+            }
+
+            clearHistory() {
+                this.history = [];
+                localStorage.removeItem('calculatorHistory');
+                this.renderHistory();
+            }
+
+            toggleHistoryCollapse() {
+                document.getElementById('historyContent').classList.toggle('collapsed');
+                const toggle = document.getElementById('historyToggle');
+                toggle.textContent = toggle.textContent === '▼' ? '▲' : '▼';
+            }
+
+            toggleTheme() {
+                this.theme = this.theme === 'light' ? 'dark' : 'light';
+                localStorage.setItem('calculatorTheme', this.theme);
+                this.applyTheme();
+            }
+
+            applyTheme() {
+                document.documentElement.setAttribute('data-theme', this.theme);
+                document.getElementById('themeToggle').textContent = this.theme === 'light' ? '🌙' : '☀️';
+            }
+
+            handleKeyboard(e) {
+                e.preventDefault();
+                
+                if (e.key >= '0' && e.key <= '9') {
+                    this.appendNumber(e.key);
+                } else if (e.key === '.') {
+                    this.appendNumber('.');
+                } else if (['+', '-', '*', '/', '(', ')'].includes(e.key)) {
+                    this.handleOperator(e.key);
+                } else if (e.key === 'Enter' || e.key === '=') {
+                    this.calculate();
+                } else if (e.key === 'Backspace') {
+                    this.handleAction('DEL');
+                } else if (e.key === 'Escape') {
+                    this.handleAction('AC');
+                } else if (e.key === '%') {
+                    this.handleAction('%');
+                }
+            }
+        }
+
+        const calculator = new Calculator();
+    </script>
+</body>
+</html>
